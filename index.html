@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-<meta charset="UTF-8">
+<!-- saved from url=(0045)file:///Users/bakerlin/Downloads/index_1.html -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Better Than Baker — Personal Dashboard</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./index_files/css2" rel="stylesheet">
 <style>
 :root {
   --ink:        #1b2e24;
@@ -214,19 +214,19 @@ footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
 </head>
 <body>
 
-<div id="loader">
+<div id="loader" class="hidden">
   <div class="loader-logo">BETTER THAN BAKER</div>
   <div class="loader-line"></div>
   <div class="loader-sub">Personal Dashboard · 2026</div>
 </div>
 
 <nav id="nav">
-  <a href="#" class="nav-logo">BTB</a>
+  <a href="file:///Users/bakerlin/Downloads/index_1.html#" class="nav-logo">BTB</a>
   <ul class="nav-links">
-    <li><a href="#fitness">運動</a></li>
-    <li><a href="#learning">學習</a></li>
-    <li><a href="#work">工作</a></li>
-    <li><a href="https://taryosha.com" target="_blank">TRS</a></li>
+    <li><a href="file:///Users/bakerlin/Downloads/index_1.html#fitness">運動</a></li>
+    <li><a href="file:///Users/bakerlin/Downloads/index_1.html#learning">學習</a></li>
+    <li><a href="file:///Users/bakerlin/Downloads/index_1.html#work">工作</a></li>
+    <li><a href="https://taryosha.com/" target="_blank">TRS</a></li>
     <li><button class="strava-badge" id="stravaNavBtn" onclick="handleStravaNavClick()">
       <span class="strava-dot" id="stravaDot"></span>
       <span id="stravaNavLabel">連接 Strava</span>
@@ -250,15 +250,15 @@ footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
     </div>
     <div class="ornament reveal reveal-delay-1"><div class="ornament-dot"></div></div>
     <div class="range-toggle reveal reveal-delay-1">
-      <button class="range-btn active" onclick="setRange('month',this)">本月</button>
-      <button class="range-btn" onclick="setRange('quarter',this)">本季</button>
-      <button class="range-btn" onclick="setRange('year',this)">全年</button>
+      <button class="range-btn active" onclick="setRange(&#39;month&#39;,this)">本月</button>
+      <button class="range-btn" onclick="setRange(&#39;quarter&#39;,this)">本季</button>
+      <button class="range-btn" onclick="setRange(&#39;year&#39;,this)">全年</button>
     </div>
-    <div class="strava-connect-panel" id="stravaConnectPanel">
+    <div class="strava-connect-panel visible" id="stravaConnectPanel">
       <div class="strava-connect-title">連接你的 <em>Strava</em></div>
       <p class="strava-connect-sub">授權後，運動數據將自動同步至 Dashboard。每次開啟頁面都會顯示最新紀錄。</p>
       <button class="btn-strava" onclick="connectStrava()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"></path></svg>
         授權 Strava
       </button>
     </div>
@@ -325,7 +325,7 @@ footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
             <input class="ai-log-input" id="aiLogInput" placeholder="記錄今天學到的 AI 應用或心得...">
             <button class="ai-log-add" onclick="addAiLog()">新增</button>
           </div>
-          <div class="ai-log-list" id="aiLogList"></div>
+          <div class="ai-log-list" id="aiLogList"><div style="font-size:12px;color:rgba(253,250,247,0.2);padding:8px 14px;">還沒有紀錄，新增第一筆吧！</div></div>
         </div>
       </div>
 
@@ -365,7 +365,7 @@ footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
           <div class="milestone-item"><div class="milestone-dot done"></div>千本南 — 已開業</div>
           <div class="milestone-item"><div class="milestone-dot"></div>下一間 — 規劃中</div>
         </div>
-        <a href="https://taryosha.com" target="_blank" class="work-link">taryosha.com ↗</a>
+        <a href="https://taryosha.com/" target="_blank" class="work-link">taryosha.com ↗</a>
       </div>
       <div class="work-card reveal reveal-delay-2">
         <div class="work-status"><div class="work-status-dot" style="background:var(--rose)"></div><div class="work-status-text" style="color:var(--rose);">開發中</div></div>
@@ -404,10 +404,10 @@ footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
   <div class="footer-sub">Osaka, Japan · 2026</div>
   <div class="footer-divider"></div>
   <div class="footer-links">
-    <a href="#fitness">運動</a>
-    <a href="#learning">學習</a>
-    <a href="#work">工作</a>
-    <a href="https://taryosha.com" target="_blank">TRS Osaka</a>
+    <a href="file:///Users/bakerlin/Downloads/index_1.html#fitness">運動</a>
+    <a href="file:///Users/bakerlin/Downloads/index_1.html#learning">學習</a>
+    <a href="file:///Users/bakerlin/Downloads/index_1.html#work">工作</a>
+    <a href="https://taryosha.com/" target="_blank">TRS Osaka</a>
   </div>
   <div class="footer-copy">© 2026 Baker Lin · Personal Dashboard</div>
 </footer>
@@ -599,5 +599,6 @@ async function init(){
 }
 init();
 </script>
-</body>
-</html>
+
+
+</body></html>
