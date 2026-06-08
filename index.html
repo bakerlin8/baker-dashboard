@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Better Than Baker — Personal Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #1b2e24;
+  --ink-soft:   #2e4a38;
+  --ink-mute:   #5a7a68;
+  --ink-ghost:  #9ab5a4;
+  --parchment:  #f0ebe4;
+  --cream:      #f7f3f0;
+  --warm-white: #fdfaf7;
+  --emerald:    #2d6a4f;
+  --emerald-deep:#1b4332;
+  --emerald-pale:#c8e6d8;
+  --rose:       #d4a5a0;
+  --rose-pale:  #ede0dd;
+  --border:     rgba(27,46,36,0.12);
+  --border-soft:rgba(27,46,36,0.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'Inter','Noto Serif JP',sans-serif;font-weight:300;line-height:1.8;min-height:100vh;}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--emerald-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.8s,visibility 0.8s;}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(26px,5vw,40px);letter-spacing:0.35em;color:var(--warm-white);opacity:0;animation:fadeUp 1s ease 0.3s forwards;}
+.loader-sub{font-size:10px;letter-spacing:0.28em;color:var(--emerald-pale);text-transform:uppercase;opacity:0;animation:fadeUp 1s ease 0.6s forwards;}
+.loader-line{width:40px;height:1px;background:var(--rose);transform:scaleX(0);animation:lineGrow 1s ease 0.9s forwards;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;transition:background 0.4s,padding 0.4s;}
+nav.scrolled{background:rgba(247,243,240,0.95);backdrop-filter:blur(12px);padding:14px 40px;border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:0.25em;color:var(--warm-white);text-decoration:none;transition:color 0.4s;}
+nav.scrolled .nav-logo{color:var(--emerald-deep);}
+.nav-links{display:flex;gap:28px;list-style:none;align-items:center;}
+.nav-links a{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(253,250,247,0.75);text-decoration:none;transition:color 0.3s;}
+nav.scrolled .nav-links a{color:var(--ink-mute);}
+.nav-links a:hover{color:var(--rose);}
+.strava-badge{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--emerald-pale)!important;border:1px solid rgba(200,230,216,0.35);padding:5px 12px;cursor:pointer;background:none;transition:all 0.3s;}
+nav.scrolled .strava-badge{color:var(--emerald)!important;border-color:rgba(45,106,79,0.3);}
+.strava-badge:hover{background:rgba(200,230,216,0.1)!important;}
+.strava-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald-pale);}
+nav.scrolled .strava-dot{background:var(--emerald);}
+.strava-dot.connected{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,0.6);}
+
+.hero{height:100vh;min-height:600px;background:var(--emerald-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 55%,rgba(212,165,160,0.08) 0%,transparent 65%);}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,165,160,0.3),transparent);}
+.hero-eyebrow{font-family:'Cormorant Garamond',serif;font-size:clamp(11px,1.2vw,13px);letter-spacing:0.4em;color:var(--rose);text-transform:uppercase;margin-bottom:24px;opacity:0;animation:fadeUp 1s ease 1.2s forwards;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(42px,7vw,80px);letter-spacing:0.04em;color:var(--warm-white);line-height:1.1;margin-bottom:24px;opacity:0;animation:fadeUp 1s ease 1.4s forwards;}
+.hero-title em{font-style:italic;color:var(--emerald-pale);}
+.hero-sub{font-size:clamp(13px,1.3vw,15px);color:rgba(253,250,247,0.45);letter-spacing:0.12em;margin-bottom:64px;opacity:0;animation:fadeUp 1s ease 1.6s forwards;}
+.hero-divider{width:1px;height:56px;background:linear-gradient(to bottom,var(--rose),transparent);opacity:0;animation:fadeUp 1s ease 1.8s forwards;}
+
+.container{max-width:1120px;margin:0 auto;padding:0 40px;}
+section{padding:100px 0;}
+.section-eyebrow{font-size:10px;letter-spacing:0.32em;text-transform:uppercase;color:var(--rose);margin-bottom:14px;font-family:'Cormorant Garamond',serif;}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(30px,4vw,48px);letter-spacing:0.04em;line-height:1.2;margin-bottom:10px;color:var(--ink);}
+.section-title em{font-style:italic;color:var(--emerald);}
+.section-sub{font-size:13px;color:var(--ink-mute);letter-spacing:0.1em;margin-bottom:48px;}
+.ornament{display:flex;align-items:center;gap:16px;margin:0 0 48px;}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:var(--border);}
+.ornament-dot{width:5px;height:5px;border:1px solid var(--rose);transform:rotate(45deg);flex-shrink:0;}
+
+.range-toggle{display:flex;gap:0;margin-bottom:32px;border:1px solid var(--border);width:fit-content;}
+.range-btn{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;padding:8px 20px;background:none;border:none;color:var(--ink-ghost);cursor:pointer;transition:all 0.2s;border-right:1px solid var(--border);}
+.range-btn:last-child{border-right:none;}
+.range-btn.active{background:var(--emerald-deep);color:var(--emerald-pale);}
+.range-btn:hover:not(.active){background:var(--parchment);color:var(--ink-mute);}
+
+.strava-connect-panel{border:1px solid var(--border);padding:48px;text-align:center;background:var(--warm-white);margin-bottom:48px;display:none;}
+.strava-connect-panel.visible{display:block;}
+.strava-connect-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:26px;letter-spacing:0.06em;margin-bottom:12px;color:var(--ink);}
+.strava-connect-sub{font-size:13px;color:var(--ink-mute);margin-bottom:32px;letter-spacing:0.05em;line-height:1.9;}
+.btn-strava{display:inline-flex;align-items:center;gap:10px;background:#fc4c02;color:white;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:14px 32px;border:none;cursor:pointer;transition:opacity 0.3s;}
+.btn-strava:hover{opacity:0.85;}
+
+.fitness-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-bottom:48px;}
+.sport-card{background:var(--warm-white);border:1px solid var(--border);padding:28px 16px;text-align:center;transition:all 0.3s;cursor:pointer;position:relative;overflow:hidden;}
+.sport-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--emerald);transition:width 0.4s;}
+.sport-card:hover::after{width:100%;}
+.sport-card:hover{background:var(--emerald-deep);transform:translateY(-4px);box-shadow:0 12px 32px rgba(27,67,50,0.2);}
+.sport-card:hover .sport-name,.sport-card:hover .sport-count{color:var(--warm-white);}
+.sport-card:hover .sport-unit,.sport-card:hover .sport-icon{color:var(--emerald-pale);}
+.sport-icon{font-size:22px;color:var(--ink-ghost);margin-bottom:14px;transition:all 0.3s;}
+.sport-name{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:16px;font-family:'Cormorant Garamond',serif;transition:color 0.3s;}
+.sport-count{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:40px;line-height:1;color:var(--ink);margin-bottom:4px;transition:color 0.3s;}
+.sport-unit{font-size:10px;letter-spacing:0.15em;color:var(--emerald);text-transform:uppercase;transition:color 0.3s;}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:24px;}
+.stat-cell{background:var(--warm-white);padding:24px 28px;transition:background 0.3s;}
+.stat-cell:hover{background:var(--parchment);}
+.stat-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-ghost);margin-bottom:8px;}
+.stat-value{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:28px;color:var(--ink);letter-spacing:0.02em;}
+.stat-note{font-size:11px;color:var(--ink-ghost);margin-top:4px;}
+
+.recent-title{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--ink-ghost);margin-bottom:12px;}
+.activity-list{display:flex;flex-direction:column;gap:1px;}
+.activity-item{display:grid;grid-template-columns:32px 1fr auto auto;align-items:center;gap:16px;background:var(--warm-white);padding:14px 20px;border:1px solid var(--border);font-size:12px;transition:all 0.2s;}
+.activity-item:hover{background:var(--parchment);transform:translateX(4px);}
+.activity-emoji{font-size:16px;text-align:center;}
+.activity-name{color:var(--ink-soft);letter-spacing:0.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.activity-date{color:var(--ink-ghost);font-size:11px;letter-spacing:0.08em;white-space:nowrap;}
+.activity-stat{color:var(--emerald);font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:0.06em;white-space:nowrap;}
+
+.learning-cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.learn-panel{border:1px solid var(--border);padding:36px;background:var(--warm-white);position:relative;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;}
+.learn-panel:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(27,46,36,0.08);}
+.learn-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--emerald),transparent);}
+.learn-lang-code{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;letter-spacing:0.06em;color:rgba(27,67,50,0.06);position:absolute;right:24px;top:16px;line-height:1;user-select:none;}
+.learn-title{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;}
+.learn-name{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:26px;margin-bottom:20px;letter-spacing:0.05em;color:var(--ink);}
+.progress-bar-wrap{margin-bottom:14px;}
+.progress-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-mute);letter-spacing:0.08em;margin-bottom:6px;}
+.progress-pct{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--emerald);}
+.progress-track{height:2px;background:var(--border);position:relative;}
+.progress-fill{height:2px;background:var(--emerald);transition:width 1.2s cubic-bezier(0.25,0,0,1) 0.3s;}
+
+.ai-panel{background:var(--emerald-deep);border:1px solid var(--border);padding:36px;grid-column:span 2;}
+.ai-panel .learn-title{color:var(--rose);}
+.ai-panel .learn-name{color:var(--warm-white);}
+.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.06);margin-top:20px;}
+.ai-cell{background:rgba(27,67,50,0.6);padding:20px 16px;text-align:center;transition:background 0.2s;}
+.ai-cell:hover{background:rgba(212,165,160,0.08);}
+.ai-num{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:32px;color:var(--emerald-pale);line-height:1;margin-bottom:6px;}
+.ai-desc{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(253,250,247,0.4);}
+.ai-log-wrap{margin-top:24px;}
+.ai-log-title{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(253,250,247,0.3);margin-bottom:12px;}
+.ai-log-input-row{display:flex;gap:8px;margin-bottom:12px;}
+.ai-log-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(253,250,247,0.08);color:rgba(253,250,247,0.7);font-size:12px;padding:10px 14px;outline:none;font-family:'Inter',sans-serif;transition:border-color 0.2s;}
+.ai-log-input:focus{border-color:rgba(212,165,160,0.4);}
+.ai-log-input::placeholder{color:rgba(253,250,247,0.2);}
+.ai-log-add{background:none;border:1px solid rgba(212,165,160,0.3);color:var(--rose);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;padding:10px 20px;cursor:pointer;transition:all 0.2s;}
+.ai-log-add:hover{background:rgba(212,165,160,0.1);}
+.ai-log-list{display:flex;flex-direction:column;gap:1px;max-height:180px;overflow-y:auto;}
+.ai-log-item{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:rgba(255,255,255,0.02);border-left:2px solid rgba(212,165,160,0.2);font-size:12px;color:rgba(253,250,247,0.5);transition:all 0.2s;}
+.ai-log-item:hover{background:rgba(212,165,160,0.04);border-left-color:var(--rose);}
+.ai-log-date{font-size:10px;color:rgba(212,165,160,0.5);white-space:nowrap;letter-spacing:0.06em;flex-shrink:0;}
+
+.scene-panel{border:1px solid var(--border);padding:36px;background:var(--warm-white);grid-column:span 2;position:relative;overflow:hidden;}
+.scene-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--rose),transparent);}
+.scene-input-area{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:20px;align-items:start;}
+.scene-textarea{background:var(--cream);border:1px solid var(--border);padding:14px 16px;font-size:13px;color:var(--ink);outline:none;font-family:'Inter',sans-serif;resize:none;min-height:80px;letter-spacing:0.04em;transition:border-color 0.2s;line-height:1.7;}
+.scene-textarea:focus{border-color:var(--emerald);}
+.scene-textarea::placeholder{color:var(--ink-ghost);}
+.scene-generate{background:var(--emerald-deep);color:var(--emerald-pale);border:none;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:14px 20px;cursor:pointer;transition:all 0.2s;align-self:stretch;}
+.scene-generate:hover{background:var(--emerald);}
+.scene-generate:disabled{opacity:0.5;cursor:not-allowed;}
+.scene-cards{display:flex;flex-direction:column;gap:1px;margin-top:20px;}
+.scene-card{background:var(--cream);border:1px solid var(--border);padding:20px 24px;transition:all 0.2s;}
+.scene-card:hover{background:var(--parchment);}
+.scene-card-meta{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.scene-date{font-size:10px;letter-spacing:0.12em;color:var(--ink-ghost);}
+.scene-lang{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--rose);border:1px solid var(--rose-pale);padding:2px 8px;}
+.scene-original{font-size:12px;color:var(--ink-mute);margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);line-height:1.7;}
+.scene-dialogue{font-size:13px;color:var(--ink);line-height:1.9;}
+.scene-dialogue b{color:var(--emerald-deep);font-weight:500;}
+.scene-loading{text-align:center;padding:24px;font-size:12px;color:var(--ink-ghost);letter-spacing:0.1em;}
+
+.work-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--border);}
+.work-card{background:var(--warm-white);padding:40px 32px;position:relative;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;}
+.work-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(27,46,36,0.08);}
+.work-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--emerald);transition:width 0.6s;}
+.work-card:hover::after{width:100%;}
+.work-status{display:flex;align-items:center;gap:6px;margin-bottom:16px;}
+.work-status-dot{width:6px;height:6px;border-radius:50%;}
+.work-status-text{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;}
+.work-num{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:0.3em;color:var(--rose);margin-bottom:20px;}
+.work-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:20px;letter-spacing:0.06em;margin-bottom:8px;color:var(--ink);}
+.work-card-sub{font-family:'Noto Serif JP',serif;font-weight:200;font-size:12px;color:var(--ink-mute);margin-bottom:18px;letter-spacing:0.08em;}
+.work-card-body{font-size:13px;color:var(--ink-soft);line-height:1.9;}
+.work-milestones{margin-top:16px;border-top:1px solid var(--border);padding-top:16px;}
+.milestone-item{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-mute);padding:4px 0;transition:color 0.2s;}
+.milestone-item:hover{color:var(--ink);}
+.milestone-dot{width:4px;height:4px;border-radius:50%;background:var(--rose-pale);flex-shrink:0;}
+.milestone-dot.done{background:var(--emerald);}
+.work-link{display:inline-block;margin-top:16px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--emerald);border-bottom:1px solid var(--emerald-pale);padding-bottom:2px;text-decoration:none;transition:color 0.2s;}
+.work-link:hover{color:var(--emerald-deep);}
+
+footer{background:var(--emerald-deep);padding:80px 0 40px;text-align:center;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:24px;letter-spacing:0.3em;color:var(--warm-white);margin-bottom:12px;}
+.footer-sub{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--rose);margin-bottom:40px;}
+.footer-divider{width:40px;height:1px;background:rgba(212,165,160,0.3);margin:0 auto 40px;}
+.footer-links{display:flex;gap:32px;justify-content:center;margin-bottom:40px;}
+.footer-links a{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(253,250,247,0.35);text-decoration:none;transition:color 0.3s;}
+.footer-links a:hover{color:var(--rose);}
+.footer-copy{font-size:11px;color:rgba(253,250,247,0.2);letter-spacing:0.1em;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes lineGrow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-delay-1{transition-delay:0.1s;} .reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;} .reveal-delay-4{transition-delay:0.4s;}
+.reveal-delay-5{transition-delay:0.5s;}
+
+@media(max-width:768px){
+  nav{padding:16px 20px;} .nav-links{display:none;}
+  .container{padding:0 20px;} section{padding:72px 0;}
+  .fitness-grid{grid-template-columns:repeat(3,1fr);}
+  .learning-cols{grid-template-columns:1fr;}
+  .ai-panel,.scene-panel{grid-column:span 1;}
+  .ai-grid{grid-template-columns:repeat(2,1fr);}
+  .work-grid{grid-template-columns:1fr;} .stats-row{grid-template-columns:1fr;}
+  .scene-input-area{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-logo">BETTER THAN BAKER</div>
+  <div class="loader-line"></div>
+  <div class="loader-sub">Personal Dashboard · 2026</div>
+</div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">BTB</a>
+  <ul class="nav-links">
+    <li><a href="#fitness">運動</a></li>
+    <li><a href="#learning">學習</a></li>
+    <li><a href="#work">工作</a></li>
+    <li><a href="https://taryosha.com" target="_blank">TRS</a></li>
+    <li><button class="strava-badge" id="stravaNavBtn" onclick="handleStravaNavClick()">
+      <span class="strava-dot" id="stravaDot"></span>
+      <span id="stravaNavLabel">連接 Strava</span>
+    </button></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <p class="hero-eyebrow">Personal Dashboard · Osaka · 2026</p>
+  <h1 class="hero-title">Better Than<br><em>Baker.</em></h1>
+  <p class="hero-sub">每一天都比昨天的自己更好一點點。</p>
+  <div class="hero-divider"></div>
+</section>
+
+<section id="fitness">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-eyebrow">01 — Fitness</p>
+      <h2 class="section-title">身體的<em>律動</em></h2>
+      <p class="section-sub">動起來，思緒才會清晰。</p>
+    </div>
+    <div class="ornament reveal reveal-delay-1"><div class="ornament-dot"></div></div>
+    <div class="range-toggle reveal reveal-delay-1">
+      <button class="range-btn active" onclick="setRange('month',this)">本月</button>
+      <button class="range-btn" onclick="setRange('quarter',this)">本季</button>
+      <button class="range-btn" onclick="setRange('year',this)">全年</button>
+    </div>
+    <div class="strava-connect-panel" id="stravaConnectPanel">
+      <div class="strava-connect-title">連接你的 <em>Strava</em></div>
+      <p class="strava-connect-sub">授權後，運動數據將自動同步至 Dashboard。每次開啟頁面都會顯示最新紀錄。</p>
+      <button class="btn-strava" onclick="connectStrava()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+        授權 Strava
+      </button>
+    </div>
+    <div class="fitness-grid">
+      <div class="sport-card reveal reveal-delay-1"><div class="sport-icon">🧘</div><div class="sport-name">Yoga</div><div class="sport-count" id="count-yoga">—</div><div class="sport-unit">次</div></div>
+      <div class="sport-card reveal reveal-delay-2"><div class="sport-icon">🏃</div><div class="sport-name">Jogging</div><div class="sport-count" id="count-run">—</div><div class="sport-unit">公里</div></div>
+      <div class="sport-card reveal reveal-delay-3"><div class="sport-icon">🏊</div><div class="sport-name">Swim</div><div class="sport-count" id="count-swim">—</div><div class="sport-unit">公里</div></div>
+      <div class="sport-card reveal reveal-delay-4"><div class="sport-icon">💃</div><div class="sport-name">Dance</div><div class="sport-count" id="count-dance">—</div><div class="sport-unit">次</div></div>
+      <div class="sport-card reveal reveal-delay-5"><div class="sport-icon">🏂</div><div class="sport-name">Snowboard</div><div class="sport-count" id="count-snow">—</div><div class="sport-unit">天</div></div>
+    </div>
+    <div class="stats-row reveal">
+      <div class="stat-cell"><div class="stat-label">本月活躍天數</div><div class="stat-value"><span id="stat-active-days">—</span> <span style="font-size:16px;color:var(--ink-ghost)">天</span></div><div class="stat-note" id="stat-strava-note">連接 Strava 以同步</div></div>
+      <div class="stat-cell"><div class="stat-label">總移動時間</div><div class="stat-value"><span id="stat-total-time">—</span> <span style="font-size:16px;color:var(--ink-ghost)">小時</span></div><div class="stat-note">所有運動合計</div></div>
+      <div class="stat-cell"><div class="stat-label">總距離</div><div class="stat-value"><span id="stat-total-dist">—</span> <span style="font-size:16px;color:var(--ink-ghost)">公里</span></div><div class="stat-note">跑步 + 游泳合計</div></div>
+    </div>
+    <div id="recentActivities" style="display:none">
+      <p class="recent-title">最近紀錄</p>
+      <div class="activity-list" id="activityList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="learning" style="background:var(--parchment)">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-eyebrow">02 — Learning</p>
+      <h2 class="section-title">持續<em>學習</em></h2>
+      <p class="section-sub">語言與知識，是打開世界的鑰匙。</p>
+    </div>
+    <div class="ornament reveal"><div class="ornament-dot"></div></div>
+    <div class="learning-cols">
+      <div class="learn-panel reveal reveal-delay-1">
+        <div class="learn-lang-code">EN</div>
+        <div class="learn-title">語言學習 · English</div>
+        <div class="learn-name">英語</div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>詞彙量</span><span class="progress-pct">65%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="65"></div></div></div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>聽力理解</span><span class="progress-pct">70%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="70"></div></div></div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>口說表達</span><span class="progress-pct">55%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="55"></div></div></div>
+        <p style="font-size:12px;color:var(--ink-ghost);margin-top:20px;letter-spacing:0.06em;">目標：2026 年底達到商務流利程度</p>
+      </div>
+      <div class="learn-panel reveal reveal-delay-2">
+        <div class="learn-lang-code">JP</div>
+        <div class="learn-title">語言學習 · Japanese</div>
+        <div class="learn-name">日本語</div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>閱讀理解</span><span class="progress-pct">60%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="60"></div></div></div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>日常會話</span><span class="progress-pct">50%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="50"></div></div></div>
+        <div class="progress-bar-wrap"><div class="progress-label"><span>商務日語</span><span class="progress-pct">40%</span></div><div class="progress-track"><div class="progress-fill" style="width:0%" data-target="40"></div></div></div>
+        <p style="font-size:12px;color:var(--ink-ghost);margin-top:20px;letter-spacing:0.06em;">在大阪生活 — 每日沉浸式學習環境</p>
+      </div>
+
+      <div class="ai-panel reveal">
+        <div class="learn-title">知識領域 · AI Copilot</div>
+        <div class="learn-name">AI 工具融入日常生活</div>
+        <p style="font-size:13px;color:rgba(253,250,247,0.45);letter-spacing:0.05em;line-height:1.9;max-width:600px;">以 Claude 為核心，建立個人工作流，探索自動化應用，記錄 AI 如何一步步提升工作與生活效率。</p>
+        <div class="ai-grid">
+          <div class="ai-cell"><div class="ai-num" id="ai-days">6</div><div class="ai-desc">活躍天數</div></div>
+          <div class="ai-cell"><div class="ai-num" id="ai-flows">3</div><div class="ai-desc">已建立流程</div></div>
+          <div class="ai-cell"><div class="ai-num" id="ai-tools">8</div><div class="ai-desc">探索工具</div></div>
+          <div class="ai-cell"><div class="ai-num" id="ai-saved">—</div><div class="ai-desc">節省時數/月</div></div>
+        </div>
+        <div class="ai-log-wrap">
+          <div class="ai-log-title">今日學習日誌</div>
+          <div class="ai-log-input-row">
+            <input class="ai-log-input" id="aiLogInput" placeholder="記錄今天學到的 AI 應用或心得...">
+            <button class="ai-log-add" onclick="addAiLog()">新增</button>
+          </div>
+          <div class="ai-log-list" id="aiLogList"></div>
+        </div>
+      </div>
+
+      <div class="scene-panel reveal reveal-delay-1">
+        <div class="learn-lang-code" style="font-size:40px;top:20px;color:rgba(212,165,160,0.1)">日</div>
+        <div class="learn-title">語言練習 · 生活情境轉化</div>
+        <div class="learn-name">日常對話情境卡</div>
+        <p style="font-size:13px;color:var(--ink-mute);line-height:1.9;max-width:560px;margin-bottom:4px;">把今天在大阪的真實生活片段貼進來，AI 自動幫你整理成可以學習、複習的對話情境。</p>
+        <div class="scene-input-area">
+          <textarea class="scene-textarea" id="sceneInput" placeholder="例如：今天去超市，想問店員有沒有特定商品，結果說錯了「ありますか」變成「いますか」，對方愣了一下..."></textarea>
+          <button class="scene-generate" id="sceneBtn" onclick="generateScene()">AI 轉化<br>情境卡</button>
+        </div>
+        <div class="scene-cards" id="sceneCards"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-eyebrow">03 — Work</p>
+      <h2 class="section-title">正在<em>建造</em>的事</h2>
+      <p class="section-sub">從大阪出發，一步一步堆疊有價值的東西。</p>
+    </div>
+    <div class="ornament reveal"><div class="ornament-dot"></div></div>
+    <div class="work-grid">
+      <div class="work-card reveal reveal-delay-1">
+        <div class="work-status"><div class="work-status-dot" style="background:#4ade80"></div><div class="work-status-text" style="color:#4ade80;">營運中</div></div>
+        <div class="work-num">01</div>
+        <div class="work-card-title">TRS Osaka Stay</div>
+        <div class="work-card-sub">泊まるように暮らす上質な旅</div>
+        <div class="work-card-body">從土地取得到建築規劃、室內設計、日常營運，一條龍整合式民宿品牌。</div>
+        <div class="work-milestones">
+          <div class="milestone-item"><div class="milestone-dot done"></div>潮壹 — 已開業</div>
+          <div class="milestone-item"><div class="milestone-dot done"></div>太子 — 已開業</div>
+          <div class="milestone-item"><div class="milestone-dot done"></div>千本南 — 已開業</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>下一間 — 規劃中</div>
+        </div>
+        <a href="https://taryosha.com" target="_blank" class="work-link">taryosha.com ↗</a>
+      </div>
+      <div class="work-card reveal reveal-delay-2">
+        <div class="work-status"><div class="work-status-dot" style="background:var(--rose)"></div><div class="work-status-text" style="color:var(--rose);">開發中</div></div>
+        <div class="work-num">02</div>
+        <div class="work-card-title">Tehai Travel</div>
+        <div class="work-card-sub">手配旅行サービス</div>
+        <div class="work-card-body">整合 Klook、KKday 及在地業者，提供關西地區客製化旅行手配，打造數位化報價平台。</div>
+        <div class="work-milestones">
+          <div class="milestone-item"><div class="milestone-dot done"></div>服務模式確立</div>
+          <div class="milestone-item"><div class="milestone-dot done"></div>合作業者洽談中</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>數位平台開發中</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>公開上線 — TBD</div>
+        </div>
+        <span class="work-link" style="cursor:default;">開發中</span>
+      </div>
+      <div class="work-card reveal reveal-delay-3">
+        <div class="work-status"><div class="work-status-dot" style="background:var(--ink-ghost)"></div><div class="work-status-text" style="color:var(--ink-ghost);">即將推出</div></div>
+        <div class="work-num">03</div>
+        <div class="work-card-title">Beehiiv Newsletter</div>
+        <div class="work-card-sub">電子報 · 定期發刊</div>
+        <div class="work-card-body">記錄在日本生活、不動產開發、AI 工作流與有意識生活哲學，定期分享給訂閱者。</div>
+        <div class="work-milestones">
+          <div class="milestone-item"><div class="milestone-dot done"></div>主題方向確立</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>第一期內容撰寫中</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>訂閱頁面建置中</div>
+          <div class="milestone-item"><div class="milestone-dot"></div>首發 — TBD</div>
+        </div>
+        <span class="work-link" style="cursor:default;">即將推出</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">BETTER THAN BAKER</div>
+  <div class="footer-sub">Osaka, Japan · 2026</div>
+  <div class="footer-divider"></div>
+  <div class="footer-links">
+    <a href="#fitness">運動</a>
+    <a href="#learning">學習</a>
+    <a href="#work">工作</a>
+    <a href="https://taryosha.com" target="_blank">TRS Osaka</a>
+  </div>
+  <div class="footer-copy">© 2026 Baker Lin · Personal Dashboard</div>
+</footer>
+
+<script>
+const STRAVA_CLIENT_ID='256330';
+const REDIRECT_URI=window.location.href.split('?')[0].split('#')[0];
+const SPORT_MAP={
+  Yoga:{key:'yoga',emoji:'🧘',metric:'count'},Workout:{key:'yoga',emoji:'🧘',metric:'count'},
+  Run:{key:'run',emoji:'🏃',metric:'distance'},Swim:{key:'swim',emoji:'🏊',metric:'distance'},
+  Dance:{key:'dance',emoji:'💃',metric:'count'},Snowboard:{key:'snow',emoji:'🏂',metric:'count'},
+  BackcountrySkiing:{key:'snow',emoji:'🏂',metric:'count'},
+};
+let currentRange='month', allActivities=[];
+
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hidden'),2400));
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>80));
+
+const revealObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('visible');
+    e.target.querySelectorAll('.progress-fill').forEach(b=>{if(b.dataset.target)b.style.width=b.dataset.target+'%';});
+    e.target.querySelectorAll('.sport-count').forEach(el=>{const v=parseFloat(el.textContent);if(!isNaN(v)&&v>0)animCount(el,v);});
+  });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+function animCount(el,target){
+  const dur=1200,start=performance.now(),dec=target%1!==0;
+  function step(now){const p=Math.min((now-start)/dur,1),e=1-Math.pow(1-p,3),v=target*e;el.textContent=dec?v.toFixed(1):Math.round(v);if(p<1)requestAnimationFrame(step);else el.textContent=dec?target.toFixed(1):target;}
+  requestAnimationFrame(step);
+}
+
+function setRange(range,btn){
+  currentRange=range;
+  document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(allActivities.length>0)processActivities(allActivities,range);
+}
+
+function connectStrava(){window.location.href=`https://www.strava.com/oauth/authorize?client_id=${STRAVA_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&scope=read,activity:read_all`;}
+function handleStravaNavClick(){localStorage.getItem('strava_access_token')?(confirm('確定要中斷 Strava 連接？')&&disconnectStrava()):connectStrava();}
+function disconnectStrava(){['strava_access_token','strava_token_expiry','strava_refresh_token'].forEach(k=>localStorage.removeItem(k));updateNavBadge(false);document.getElementById('stravaConnectPanel').classList.add('visible');resetCards();}
+function updateNavBadge(c){document.getElementById('stravaDot').className='strava-dot'+(c?' connected':'');document.getElementById('stravaNavLabel').textContent=c?'Strava 已連接':'連接 Strava';}
+async function exchangeCode(code){const r=await fetch('https://www.strava.com/oauth/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:STRAVA_CLIENT_ID,client_secret:'02645a5fba95619f5d73f9ad987398611d95415f',code,grant_type:'authorization_code'})});if(!r.ok)throw new Error();return r.json();}
+async function refreshToken(rt){const r=await fetch('https://www.strava.com/oauth/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:STRAVA_CLIENT_ID,client_secret:'02645a5fba95619f5d73f9ad987398611d95415f',refresh_token:rt,grant_type:'refresh_token'})});if(!r.ok)throw new Error();return r.json();}
+async function getValidToken(){const exp=parseInt(localStorage.getItem('strava_token_expiry')||'0');if(Date.now()/1000<exp-300)return localStorage.getItem('strava_access_token');const rt=localStorage.getItem('strava_refresh_token');if(!rt)return null;const d=await refreshToken(rt);saveTokens(d);return d.access_token;}
+function saveTokens(d){localStorage.setItem('strava_access_token',d.access_token);localStorage.setItem('strava_refresh_token',d.refresh_token);localStorage.setItem('strava_token_expiry',d.expires_at);}
+async function fetchStrava(token,range){
+  const now=new Date();let after;
+  if(range==='month')after=Math.floor(new Date(now.getFullYear(),now.getMonth(),1).getTime()/1000);
+  else if(range==='quarter'){const q=Math.floor(now.getMonth()/3);after=Math.floor(new Date(now.getFullYear(),q*3,1).getTime()/1000);}
+  else after=Math.floor(new Date(now.getFullYear(),0,1).getTime()/1000);
+  const r=await fetch(`https://www.strava.com/api/v3/athlete/activities?after=${after}&per_page=200`,{headers:{Authorization:`Bearer ${token}`}});
+  if(!r.ok)throw new Error();return r.json();
+}
+function processActivities(acts,range='month'){
+  const counts={yoga:0,run:0,swim:0,dance:0,snow:0},dist={run:0,swim:0},days=new Set();
+  let totalTime=0;const recent=[];
+  acts.forEach(a=>{
+    const type=a.sport_type||a.type,map=SPORT_MAP[type],dateStr=a.start_date_local.split('T')[0];
+    days.add(dateStr);totalTime+=a.moving_time||0;
+    if(map){counts[map.key]++;if(map.metric==='distance'&&dist[map.key]!==undefined)dist[map.key]+=(a.distance||0)/1000;}
+    if(recent.length<8)recent.push({name:a.name,type,emoji:map?map.emoji:'🏅',date:dateStr,dist:a.distance?(a.distance/1000).toFixed(1)+' km':'',time:a.moving_time?fmtTime(a.moving_time):''});
+  });
+  const setA=(id,val)=>{const el=document.getElementById(id);if(el&&val)animCount(el,val);else if(el)el.textContent='—';};
+  setA('count-yoga',counts.yoga);
+  if(counts.run)animCount(document.getElementById('count-run'),parseFloat(dist.run.toFixed(1)));else document.getElementById('count-run').textContent='—';
+  if(counts.swim)animCount(document.getElementById('count-swim'),parseFloat(dist.swim.toFixed(2)));else document.getElementById('count-swim').textContent='—';
+  setA('count-dance',counts.dance);setA('count-snow',counts.snow);
+  setA('stat-active-days',days.size);
+  document.getElementById('stat-total-time').textContent=(totalTime/3600).toFixed(1);
+  const td=dist.run+dist.swim;document.getElementById('stat-total-dist').textContent=td?td.toFixed(1):'—';
+  document.getElementById('stat-strava-note').textContent='已同步自 Strava ✓';
+  if(recent.length>0){
+    document.getElementById('activityList').innerHTML=recent.map(a=>`<div class="activity-item"><div class="activity-emoji">${a.emoji}</div><div class="activity-name">${a.name}</div><div class="activity-date">${a.date}</div><div class="activity-stat">${a.dist||a.time||a.type}</div></div>`).join('');
+    document.getElementById('recentActivities').style.display='block';
+  }
+}
+function fmtTime(sec){const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);return h>0?`${h}時${m}分`:`${m}分`;}
+function resetCards(){['count-yoga','count-run','count-swim','count-dance','count-snow','stat-active-days','stat-total-time','stat-total-dist'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});document.getElementById('recentActivities').style.display='none';document.getElementById('stat-strava-note').textContent='連接 Strava 以同步';}
+
+function addAiLog(){
+  const input=document.getElementById('aiLogInput'),text=input.value.trim();if(!text)return;
+  const logs=JSON.parse(localStorage.getItem('aiLogs')||'[]');
+  const now=new Date();logs.unshift({text,date:now.toLocaleDateString('zh-TW'),time:now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})});
+  if(logs.length>50)logs.pop();localStorage.setItem('aiLogs',JSON.stringify(logs));input.value='';
+  renderAiLogs();
+  document.getElementById('ai-days').textContent=new Set(logs.map(l=>l.date)).size;
+  document.getElementById('ai-flows').textContent=Math.min(logs.length,99);
+  showToast('學習日誌已記錄 ✓');
+}
+function renderAiLogs(){
+  const list=document.getElementById('aiLogList'),logs=JSON.parse(localStorage.getItem('aiLogs')||'[]');
+  list.innerHTML=logs.slice(0,8).map(l=>`<div class="ai-log-item"><span class="ai-log-date">${l.date} ${l.time}</span><span>${l.text}</span></div>`).join('')||'<div style="font-size:12px;color:rgba(253,250,247,0.2);padding:8px 14px;">還沒有紀錄，新增第一筆吧！</div>';
+}
+
+async function generateScene(){
+  const input=document.getElementById('sceneInput').value.trim();
+  if(!input)return showToast('請先輸入今天的生活片段');
+  const btn=document.getElementById('sceneBtn');
+  btn.disabled=true;btn.textContent='生成中...';
+  const cards=document.getElementById('sceneCards');
+  cards.innerHTML='<div class="scene-loading">AI 正在整理你的對話情境...</div>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`你是語言學習助手。以下是我在大阪日常生活中的一段真實片段，請幫我整理成一張語言學習情境卡。
+
+生活片段：${input}
+
+請用以下JSON格式回覆（只回覆JSON，不要其他文字）：
+{
+  "situation": "情境摘要（15字內）",
+  "language": "Japanese",
+  "original_mistake": "原本說錯或想說的話",
+  "correct_expression": "正確的日文表達",
+  "romanji": "羅馬拼音",
+  "chinese_meaning": "中文意思",
+  "dialogue": [
+    {"speaker": "我", "text": "對話內容（日文）", "note": "補充說明（選填）"},
+    {"speaker": "對方", "text": "對話內容（日文）", "note": ""}
+  ],
+  "tip": "一句話學習提示"
+}`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content[0].text;
+    const json=JSON.parse(text.replace(/```json|```/g,'').trim());
+    const now=new Date();
+    const scenes=JSON.parse(localStorage.getItem('sceneCards')||'[]');
+    scenes.unshift({...json,date:now.toLocaleDateString('zh-TW'),raw:input});
+    if(scenes.length>20)scenes.pop();
+    localStorage.setItem('sceneCards',JSON.stringify(scenes));
+    renderSceneCards();
+    document.getElementById('sceneInput').value='';
+    showToast('情境卡已生成 ✓');
+  }catch(e){
+    cards.innerHTML='<div class="scene-loading">生成失敗，請再試一次。</div>';
+  }
+  btn.disabled=false;btn.textContent='AI 轉化\n情境卡';
+}
+function renderSceneCards(){
+  const container=document.getElementById('sceneCards');
+  const scenes=JSON.parse(localStorage.getItem('sceneCards')||'[]');
+  if(!scenes.length){container.innerHTML='';return;}
+  container.innerHTML=scenes.slice(0,5).map(s=>`
+    <div class="scene-card">
+      <div class="scene-card-meta">
+        <span class="scene-date">${s.date}</span>
+        <span class="scene-lang">${s.language}</span>
+      </div>
+      <div class="scene-original" style="font-size:12px;color:var(--ink-ghost);">📝 ${s.raw||''}</div>
+      <div class="scene-dialogue">
+        <div style="margin-bottom:8px;"><b>✓ 正確表達：</b>${s.correct_expression} <span style="color:var(--ink-ghost);font-size:11px;">(${s.romanji})</span> — ${s.chinese_meaning}</div>
+        ${s.dialogue?s.dialogue.map(d=>`<div style="margin-bottom:4px;"><b>${d.speaker}：</b>${d.text}${d.note?` <span style="font-size:11px;color:var(--ink-ghost);">(${d.note})</span>`:''}</div>`).join(''):''}
+        ${s.tip?`<div style="margin-top:10px;font-size:12px;color:var(--rose);border-top:1px solid var(--border);padding-top:8px;">💡 ${s.tip}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--emerald-deep);color:var(--emerald-pale);font-size:11px;letter-spacing:0.15em;padding:12px 24px;border:1px solid rgba(200,230,216,0.2);z-index:9999;transition:opacity 0.3s;pointer-events:none;';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+async function init(){
+  renderAiLogs();renderSceneCards();
+  const params=new URLSearchParams(window.location.search),code=params.get('code');
+  if(code){
+    window.history.replaceState({},document.title,window.location.pathname);
+    try{const d=await exchangeCode(code);saveTokens(d);}catch(e){document.getElementById('stravaConnectPanel').classList.add('visible');return;}
+  }
+  try{
+    const token=await getValidToken();
+    if(!token){document.getElementById('stravaConnectPanel').classList.add('visible');updateNavBadge(false);return;}
+    updateNavBadge(true);
+    const acts=await fetchStrava(token,currentRange);
+    allActivities=acts;processActivities(acts,currentRange);
+  }catch(e){document.getElementById('stravaConnectPanel').classList.add('visible');updateNavBadge(false);}
+}
+init();
+</script>
+</body>
+</html>
